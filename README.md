@@ -6,6 +6,7 @@
   <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
   <img src="https://img.shields.io/badge/Voice-Bangla-E0577A?style=for-the-badge" alt="Bangla voice" />
   <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License" />
+  <a href="https://github.com/sandip617/SB-Assistant/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/sandip617/SB-Assistant/tests.yml?branch=main&style=for-the-badge&label=tests" alt="Tests" /></a>
 </p>
 
 A personal Bangla voice assistant for macOS. It runs only on your own Mac, at `http://localhost:3000` or as the SB desktop app.
