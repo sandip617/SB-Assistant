@@ -1,5 +1,13 @@
 # SB Assistant
 
+<p>
+  <a href="https://itzsandippal.com/projects/sb-assistant/"><img src="https://img.shields.io/badge/Details_%26_setup-itzsandippal.com-2FA084?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Details and setup" /></a>
+  <img src="https://img.shields.io/badge/macOS-000000?style=for-the-badge&logo=apple&logoColor=white" alt="macOS" />
+  <img src="https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" />
+  <img src="https://img.shields.io/badge/Voice-Bangla-E0577A?style=for-the-badge" alt="Bangla voice" />
+  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" alt="MIT License" />
+</p>
+
 A personal Bangla voice assistant for macOS. It runs only on your own Mac, at `http://localhost:3000` or as the SB desktop app.
 
 It is a student's study companion. It speaks Bangla, can control the Mac by voice, and can work in Safari, with safety checks built into the code.
@@ -44,3 +52,7 @@ for t in ./*.test.js; do node "$t" || echo "FAILED: $t"; done
 ```
 
 Made by [Sandip Pal](https://itzsandippal.com).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
