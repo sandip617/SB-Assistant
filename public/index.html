@@ -538,8 +538,9 @@ async function transcribe(blob){
   catch(e){bubble('ai','Orion','⚠ শুনতে পারিনি: '+e.message)}
   sttN--;flushHeard()}
 // wake word ("Hey Orion" / "হে ওরিয়ন", and still the old "Hey SB" / "হে এসবি"; spelled several ways because speech-to-text writes it differently): when ON, only speech that starts with her name is answered;
+// the Bangla spellings need the য়/ও sound before the last ন and must end there, so "ও রান", "ওরিন" and "ওরিয়েন্টেশন" do not wake her.
 // if you say just her name, the next thing you say (within 15s) is the command.
-const ORION=String.raw`(?:o\s?['’]?\s?r(?:i|e|ee|y)\s?(?:o|a|e)n|oh?\s?ryan|[ওঅ]\s?র[িীা]ই?(?:য়|য়)?[ওোাে]?ন|s\.?\s?b|এস\.?\s?বি)`,PRE=String.raw`(?:hey|hay|hi|হে|হেই|হ্যাঁ|এই)?[\s,]*`;
+const ORION=String.raw`(?:o\s?['’]?\s?r(?:i|e|ee|y)\s?(?:o|a|e)n|oh?\s?ryan|(?:[ওঅ]র[িীা]ই?(?:\u09af\u09bc[োাে]?|ও)|[ওঅ]\sর[িীা]\u09af\u09bcো?)ন(?![\u0980-\u09ff])|s\.?\s?b|এস\.?\s?বি)`,PRE=String.raw`(?:hey|hay|hi|হে|হেই|হ্যাঁ|এই)?[\s,]*`;
 const WAKE_ORION=new RegExp(PRE+'(?<![a-z])'+ORION+'(?![a-z])[\\s,।!?.]*','i'),WAKE_J=new RegExp(PRE+'(?<![a-z])(?:'+ORION+'|jarvis|জার্ভিস|জারভিস)(?![a-z])[\\s,।!?.]*','i');
 let WAKE=WAKE_ORION;
 let needWake=false,awakeUntil=0;

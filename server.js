@@ -823,6 +823,7 @@ async function chat(req, res) {
   if (!Array.isArray(msgs) || !msgs.length || msgs.length > 40 ||
       !msgs.every(m => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.length < 30_000)) // long enough for a pasted transcript
     return send(res, 400, { error: 'লেখাটা অনেক বড়, ছোট করে দাও' });
+  for (const m of msgs) m.content = m.content.normalize('NFC'); // typed Bangla য় ড় can arrive in two encodings; the word patterns know one
   const q = msgs.at(-1).role === 'user' ? msgs.at(-1).content : '', before = msgs.slice(0, -1).filter(m => m.role === 'user').at(-1)?.content;
   const online = async (w, get, label) => { w({ status: label }); const a = await get(); w({ s: a.spoken }); w({ text: a.text, sources: a.sources }); };
   // Saves the turn once. untrusted = the reply carries text from a web page or file, so later turns must not treat it as instructions.

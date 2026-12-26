@@ -1,6 +1,6 @@
 // server.js starts a real server when loaded, so its word patterns are read from the source and tested here.
 const assert = require('assert'), src = require('fs').readFileSync(require('path').join(__dirname, 'server.js'), 'utf8').split('\n');
-const names = ['wantsYt', 'wantsGh', 'wantsForm', 'wantsMail', 'MAIL_TALK', 'VIDEO_TALK', 'GH_TALK', 'FORM_TALK', 'TOOL_FAIL', 'recentTalk', 'hasOutside'];
+const names = ['wantsYt', 'wantsGh', 'wantsForm', 'wantsMail', 'MAIL_TALK', 'VIDEO_TALK', 'GH_TALK', 'FORM_TALK', 'TOOL_FAIL', 'recentTalk', 'hasOutside', 'ACTION_TALK'];
 const lines = names.map(n => { const l = src.filter(x => x.startsWith(`const ${n} =`)); assert.equal(l.length, 1, n); return l[0]; });
 const make = new Function('process', 'yt', 'ghx', 'form', lines.join('\n') + `\nreturn { ${names.join(', ')} };`);
 const S = make({ env: { GITHUB_TOKEN: 'x' } }, {}, {}, {}), none = make({ env: {} }, null, null, null), user = content => [{ role: 'user', content }];
@@ -15,4 +15,7 @@ for (const t of ['যোগ হয়েছে #3', 'শেষ চিহ্ন�
 // replies that may repeat a stranger's text are marked, plain talk is not
 assert(none.hasOutside('মেইল পড়ো', null)); assert(none.hasOutside('স্ক্রিন দেখো', 'img')); assert(S.hasOutside('ভিডিওটা বুঝাও', null)); assert(!none.hasOutside('ভিডিও বানাব', null)); assert(!S.hasOutside('কেমন আছো', null));
 assert.equal(S.recentTalk([...user('a'), { role: 'assistant', content: 'x' }, ...user('b'), ...user('c'), ...user('d')]), 'b\nc\nd');
+// typed য় as one character: chat() turns it into the form the patterns use, and no pattern may use the other form
+const typed = 'মনে করি\u09dfে দিও'; assert(!S.ACTION_TALK.test(typed)); assert(S.ACTION_TALK.test(typed.normalize('NFC')));
+assert(src.some(l => l.startsWith("  for (const m of msgs) m.content = m.content.normalize('NFC');"))); assert(!/[\u09dc\u09dd\u09df]/.test(src.join('')));
 console.log('server tests ok');

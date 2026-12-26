@@ -37,7 +37,7 @@ void main(){vec2 p=P();float L=length(p);if(L>2.95){finish(vec3(0),0.,p);return;
  finish(c,hit?1.:clamp(A*1.3,0.,1.),p);}`;
 
 const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches, STATES = ['idle', 'listening', 'thinking', 'speaking'];
-let gl, cv, rig, prog, u, vao, running = false, state = 'idle', level = 0, env = 0, pulse = .7, time = 0, spin = 0, spinRate = .3, ripple = 0, scale = 1, W = 0, H = 0, cx = 0, cy = 0, rad = 200, last = 0, frames = 0, fpsAt = 0, st = [1, 0, 0, 0], mouse = [0, 0], mouseT = [0, 0], track = null, bars = [];
+let gl, cv, rig, prog, u, vao, running = false, state = 'idle', level = 0, env = 0, pulse = .7, time = 0, spin = 0, spinRate = .3, ripple = 0, scale = 1, droppedAt = 0, W = 0, H = 0, cx = 0, cy = 0, rad = 200, last = 0, frames = 0, fpsAt = 0, st = [1, 0, 0, 0], mouse = [0, 0], mouseT = [0, 0], track = null, bars = [];
 const shader = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
 function size() {
   if (!gl) return; const r = rig.getBoundingClientRect(), box = cv.getBoundingClientRect(), k = scale * Math.min(devicePixelRatio || 1, 1.5), w = Math.max(2, Math.round(box.width * k)), h = Math.max(2, Math.round(box.height * k));
@@ -60,8 +60,9 @@ function loudness(t) {
 function frame(t) {
   if (!running) return; requestAnimationFrame(frame); if (document.hidden) { last = t; return; }
   const cap = document.hasFocus() ? 30 : 10; if (t - last < 1000 / cap - 4) return; // 60 fps here cost about half a CPU core; 30 looks the same, 10 while another app is in front
+  const gap = t - last > 500; // back from a hidden tab or sleep: that pause is not a slow graphics card
   const dt = Math.min(.12, (t - last) / 1000 || .016); last = t; frames++; // up to 0.1 s per frame at 10 fps, so the motion keeps its speed
-  if (cap < 30) { frames = 0; fpsAt = t; } else if (t - fpsAt > 1500) { const fps = frames * 1000 / (t - fpsAt); frames = 0; fpsAt = t; window.__holeFps = Math.round(fps); if (fps < 24 && scale > .5) { scale = Math.max(.5, scale * .84); size(); } else if (fps > 52 && scale < 1) { scale = Math.min(1, scale * 1.07); size(); } }
+  if (cap < 30 || gap) { frames = 0; fpsAt = t; } else if (t - fpsAt > 1500) { const fps = frames * 1000 / (t - fpsAt); frames = 0; fpsAt = t; window.__holeFps = Math.round(fps); if (fps < 24 && scale > .5) { scale = Math.max(.5, scale * .84); droppedAt = t; size(); } else if (fps > 28 && scale < 1 && t - droppedAt > 30000) /* 30 is the cap; the wait stops it from going up and down all the time */ { scale = Math.min(1, scale * 1.07); size(); } }
   time += dt * (reduce ? .25 : 1); const target = loudness(t); env += (target - env) * (1 - Math.exp(-dt / (target > env ? .11 : .42))); level += (Math.pow(env, .82) - level) * (1 - Math.exp(-dt / .12)); pulse = Math.max(0, pulse - dt * .95);
   STATES.forEach((s, i) => { st[i] += ((s === state ? 1 : 0) - st[i]) * Math.min(1, dt * 3.2); }); mouse = mouse.map((v, i) => v + (mouseT[i] - v) * Math.min(1, dt * 2.6));
   const want = .3 + st[2] * .82 + st[3] * .16 + level * .24; spinRate += (want - spinRate) * (1 - Math.exp(-dt / .7)); if (!reduce) spin += dt * spinRate; ripple += dt * (1.15 + level * 1.5);
