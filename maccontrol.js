@@ -6,7 +6,7 @@ const rx = (s, f = 'i') => new RegExp(s.normalize('NFC'), f); // Bangla য় �
 const NUMBERS = { 'একশো': 100, 'একশ': 100, 'পঁচানব্বই': 95, 'নব্বই': 90, 'পঁচাশি': 85, 'আশি': 80, 'পঁচাত্তর': 75, 'সত্তর': 70, 'পঁয়ষট্টি': 65, 'ষাট': 60, 'পঞ্চান্ন': 55, 'পঞ্চাশ': 50, 'পঁয়তাল্লিশ': 45, 'চল্লিশ': 40, 'পঁয়ত্রিশ': 35, 'তিরিশ': 30, 'ত্রিশ': 30, 'পঁচিশ': 25, 'বিশ': 20, 'পনেরো': 15, 'দশ': 10, 'পাঁচ': 5, 'শূন্য': 0 };
 const TRAILING = rx('(?:\\s+(?:just|please|প্লিজ|একটু|তো|শুধু))+$');
 const NUM_RE = rx(Object.keys(NUMBERS).join('|'), 'g'), NUM_MAP = Object.fromEntries(Object.entries(NUMBERS).map(([k, v]) => [k.normalize('NFC'), v]));
-const FILLER = rx('^(?:(?:amar|tumi|tor|tar|ektu|master|মাস্টার|স্যার|হেই|হে|এসবি|sb|hey|please|প্লিজ|একটু|তার|ওর|আমার|তোর|তোমার|তুমি|তুই|শুধু|just|আ|উম|এই|ল্যাপটপের|ম্যাকের|কম্পিউটারের|mac-?এর|laptop-?এর)[\\s,]+)+');
+const FILLER = rx('^(?:(?:amar|tumi|tor|tar|ektu|master|মাস্টার|স্যার|হেই|হে|ওরিয়ন|অরিয়ন|ওরিওন|orion|hey|please|প্লিজ|একটু|তার|ওর|আমার|তোর|তোমার|তুমি|তুই|শুধু|just|আ|উম|এই|ল্যাপটপের|ম্যাকের|কম্পিউটারের|mac-?এর|laptop-?এর)[\\s,]+)+');
 const clean = q => String(q).normalize('NFC').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim().replace(/[।!.?,\s]+$/, '').replace(TRAILING, '').replace(FILLER, '').replace(NUM_RE, w => NUM_MAP[w]);
 
 const VOL = rx('ভলিউম|\\bvolume\\b|সাউন্ড|\\bsound\\b|আওয়াজ'), NOT_MAC = rx('ভিডিও|\\bvideo\\b|রিল|\\breel\\b|পোস্ট|ক্যাপশন|রিভিউ|\\breview\\b');
@@ -17,8 +17,8 @@ const DO = '(?:\\s*(?:করো|কর|করে দাও|করে দিও|�
 const OPEN = rx(TAIL + '(?:খোলো|খুলো|খোল|খুলে দাও|খুলে দিও|খুলে ফেলো|চালাও|\\bkhulo\\b|\\bkholo\\b|\\bkhule (?:dao|daw)\\b|(?:চালু|অন|ওপেন|স্টার্ট|\\bchalu\\b|\\bon\\b|\\bopen\\b|\\bstart\\b)' + DO + ')');
 const QUIT = rx(TAIL + '(?:বন্ধ|অফ|কুইট|\\bbondho\\b|\\bbondo\\b|\\boff\\b|\\bquit\\b|\\bclose\\b)' + DO);
 const UP = rx('\\bbarao\\b|\\bbariye\\b|বাড়া|বাড়িয়ে|\\bup\\b|\\bincrease\\b'), DOWN = rx('\\bkomao\\b|\\bkomiye\\b|কমা|কমিয়ে|\\bdown\\b|\\bdecrease\\b'), MAX = rx('ফুল|\\bfull\\b|সর্বোচ্চ|\\bmax\\b'), ASK = rx('কত|\\bhow much\\b');
-// Closing these would stop SB itself (its app, its page, its server or its brain).
-const PROTECTED = new Set(['SB', 'Safari', 'Terminal', 'Finder', 'Claude']);
+// Closing these would stop Orion itself (its app, its page, its server or its brain).
+const PROTECTED = new Set(['Orion', 'Safari', 'Terminal', 'Finder', 'Claude']);
 const ALIASES = { 'সাফারি': 'Safari', 'নোটস': 'Notes', 'নোট': 'Notes', 'মেইল': 'Mail', 'ক্যালেন্ডার': 'Calendar', 'ফাইন্ডার': 'Finder', 'ক্যালকুলেটর': 'Calculator', 'মিউজিক': 'Music', 'গান': 'Music', 'ফটোস': 'Photos', 'ছবি': 'Photos', 'মেসেজ': 'Messages', 'হোয়াটসঅ্যাপ': 'WhatsApp', 'হোয়াটস অ্যাপ': 'WhatsApp', 'ডিসকর্ড': 'Discord', 'ক্যানভা': 'Canva', 'ভিএলসি': 'VLC', 'এক্সকোড': 'Xcode', 'টার্মিনাল': 'Terminal', 'ক্লড': 'Claude', 'প্রিমিয়ার': 'Premiere', 'প্রিমিয়ার প্রো': 'Premiere', 'আফটার ইফেক্টস': 'After Effects', 'অ্যান্টিগ্র্যাভিটি': 'Antigravity', 'এন্টিগ্র্যাভিটি': 'Antigravity', 'অ্যান্টি গ্র্যাভিটি': 'Antigravity', 'এন্টি গ্র্যাভিটি': 'Antigravity' };
 
 const apps = () => ['/Applications', '/System/Applications'].flatMap(d => { try { return fs.readdirSync(d).filter(f => f.endsWith('.app')).map(f => f.slice(0, -4)); } catch { return []; } });

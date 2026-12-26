@@ -1,5 +1,5 @@
 // Study panels on the HUD: today's chapters, the exam plan dialog, the focus timer and the Classroom groups.
-const studyApi = (u, b = {}) => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-bilashi': '1' }, body: JSON.stringify(b) }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'হয়নি'); return j; });
+const studyApi = (u, b = {}) => fetch(u, { method: 'POST', headers: { 'content-type': 'application/json', 'x-orion': '1' }, body: JSON.stringify(b) }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'হয়নি'); return j; });
 const attr = s => esc(String(s ?? '')).replace(/"/g, '&quot;');
 const dayName = t => new Date(t).toLocaleDateString('bn-BD', { weekday: 'short', day: 'numeric', month: 'short' });
 const dueText = t => new Date(t).toLocaleString('bn-BD', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -57,7 +57,7 @@ $('#planForm').onsubmit = async e => {
 $('#planFile').onchange = async e => {
   const f = e.target.files[0], n = $('#planNote'); e.target.value = ''; if (!f) return; n.textContent = 'Syllabus পড়ছি, একটু সময় লাগবে…';
   try {
-    const r = await fetch('/api/fb/upload', { method: 'POST', headers: { 'x-bilashi': '1', 'x-file-name': encodeURIComponent(f.name) }, body: f }), u = await r.json(); if (!r.ok) throw new Error(u.error);
+    const r = await fetch('/api/fb/upload', { method: 'POST', headers: { 'x-orion': '1', 'x-file-name': encodeURIComponent(f.name) }, body: f }), u = await r.json(); if (!r.ok) throw new Error(u.error);
     const j = await studyApi('/api/study/syllabus', { id: u.id });
     if (j.name) $('#planName').value = j.name; if (j.date) $('#planDate').value = String(j.date).slice(0, 16); $('#planChapters').value = j.chapters.join('\n');
     n.textContent = `${j.chapters.length}টা chapter পেয়েছি। দেখে ঠিক করে "প্ল্যান বানাও" চাপো।${j.note ? ' ' + j.note : ''}`;

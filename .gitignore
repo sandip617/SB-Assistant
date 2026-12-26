@@ -1,4 +1,4 @@
-# Never commit keys. Real keys live in ~/Library/Application Support/SB/.env, outside this folder.
+# Never commit keys. Real keys live in ~/Library/Application Support/Orion/.env, outside this folder.
 .env
 .env.*
 !.env.example
@@ -15,5 +15,5 @@ desktop/dist/
 # Personal photos
 *.heic
 
-# unused since SB became a Mac app
+# unused since Orion became a Mac app
 start-sb.command

@@ -1,6 +1,6 @@
-# SB Assistant
+# Orion Assistant
 
-A personal Bangla voice assistant for macOS. It runs only on your own Mac, at `http://localhost:3000` or as the SB desktop app.
+A personal Bangla voice assistant for macOS. It runs only on your own Mac, at `http://localhost:3000` or as the Orion desktop app.
 
 It is a student's study companion. It speaks Bangla, can control the Mac by voice, and can work in Safari, with safety checks built into the code.
 
@@ -23,7 +23,7 @@ It is a student's study companion. It speaks Bangla, can control the Mac by voic
 - It never types passwords or card numbers, never logs in for you, and never reads a personal social feed.
 - File access is read-only inside Desktop, Documents and Downloads unless you approve a change.
 - The server listens on `127.0.0.1` only, and every `/api/*` call needs `POST` plus a custom header.
-- Keys live in `~/Library/Application Support/SB/.env`, outside this folder. They are never in the code.
+- Keys live in `~/Library/Application Support/Orion/.env`, outside this folder. They are never in the code.
 
 ## Run it
 
@@ -33,7 +33,7 @@ You need macOS, Node.js 20 or newer, and Claude Code signed in. There are no npm
 node server.js          # then open http://localhost:3000
 ```
 
-Put keys in `~/Library/Application Support/SB/.env`. See `.env.example` for the names, or open `localhost:3000/setup.html`.
+Put keys in `~/Library/Application Support/Orion/.env`. See `.env.example` for the names, or open `localhost:3000/setup.html`.
 
 **Desktop app (optional).** `desktop/` wraps the same page in Electron. Build it with `desktop/build.sh`.
 

@@ -14,4 +14,11 @@ assert.equal(Y.controlResult('pause', 'ok'), 'গান থামালাম।
 assert.deepEqual(p('তার জন্য তুমি Safarite YouTube এ গিয়ে আ- পূর্ণতা গানটা চালু করো'), { op: 'play', query: 'পূর্ণতা' });
 assert.deepEqual(p('পূর্ণতা গানটা চালু করো'), { op: 'play', query: 'পূর্ণতা' });
 assert.equal(p('গানটা চালু করো').op, 'resume'); assert.equal(p('গানটা আবার চালাও').op, 'resume');
+assert.deepEqual(p('আরে হাই গান আছে, সেইটা চালু করো'), { op: 'play', query: 'আরে হাই' });
+assert.deepEqual(p('পূর্ণতা নামে একটা গান আছে ওটা চালাও'), { op: 'play', query: 'পূর্ণতা' });
+// straight to the first video: its id from the search page, skipping ads and shorts that come first
+assert.equal(Y.firstVideo('{"adSlotRenderer":{}},{"reelItemRenderer":{"videoId":"SHORTxxxxxx"}},{"videoRenderer":{"videoId":"Umqb9KENgmk","x":1}}'), 'Umqb9KENgmk');
+assert.equal(Y.firstVideo('<html>consent page</html>'), ''); assert.equal(Y.firstVideo(undefined), '');
+assert.equal(Y.watchUrl('Umqb9KENgmk'), 'https://www.youtube.com/watch?v=Umqb9KENgmk');
+assert(/on run \{u, vid\}/.test(Y.PLAY_SCRIPT) && /if vid is ""/.test(Y.PLAY_SCRIPT));
 console.log('youtube tests ok');

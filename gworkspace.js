@@ -12,7 +12,7 @@ function parts(s, last) {
   const title = (rx('["“]([^"”]{1,80})["”]\\s*নামে').exec(head) || rx('(\\S+(?:\\s+\\S+){0,3}?)\\s+নামে').exec(head))?.[1]?.replace(rx('^(?:একটা|একটি|একটা নতুন|নতুন)\\s+'), '').trim();
   return { title, text: body || (THIS.test(head) ? String(last || '').trim() : '') };
 }
-const stamp = (w, now) => `SB ${w} ${now.toLocaleDateString('en-GB')}`;
+const stamp = (w, now) => `Orion ${w} ${now.toLocaleDateString('en-GB')}`;
 
 function parse(q, last, now = new Date()) {
   const s = clean(q); if (!s || s.length > MAX) return null;

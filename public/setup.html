@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SB Voice Setup</title>
+<title>Orion Voice Setup</title>
 <style>
 body{font:16px/1.6 "SF Pro Text","Bangla Sangam MN",sans-serif;background:#dcecff;color:#0d2a52;margin:0;padding:24px 16px}
 main{max-width:720px;margin:auto}
@@ -14,8 +14,8 @@ button.g{background:#fff;color:#1f5fd6;border:1px solid #1f5fd6}
 .v div{flex:1;min-width:180px}.v small{display:block;color:#4d6f9c;font-size:12px}
 #msg{min-height:24px;font-size:14px}.ok{color:#0a7a3d}.err{color:#b3261e}
 </style></head><body><main>
-<h1>SB-র কণ্ঠ ঠিক করো</h1>
-<p>দুটো ধাপ। শেষে SB ElevenLabs-এর কণ্ঠে কথা বলবে।</p>
+<h1>Orion-র কণ্ঠ ঠিক করো</h1>
+<p>দুটো ধাপ। শেষে Orion ElevenLabs-এর কণ্ঠে কথা বলবে।</p>
 
 <section>
   <h2>ধাপ ১ · ElevenLabs key</h2>
@@ -33,7 +33,7 @@ button.g{background:#fff;color:#1f5fd6;border:1px solid #1f5fd6}
 <div id="msg"></div>
 
 <script>
-const $=s=>document.querySelector(s),H={'content-type':'application/json','x-bilashi':'1'};
+const $=s=>document.querySelector(s),H={'content-type':'application/json','x-orion':'1'};
 const say=(t,c)=>{$('#msg').textContent=t;$('#msg').className=c||''};
 const api=async(p,b)=>{const r=await fetch(p,{method:'POST',headers:H,body:JSON.stringify(b||{})});const j=await r.json();if(!r.ok)throw new Error(j.error);return j};
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -48,8 +48,8 @@ async function load(){try{const r=await fetch('/api/setup/voices',{method:'POST'
   cur=j.current;$('#s2').hidden=false;
   $('#list').innerHTML='<b>তোমার অ্যাকাউন্টের কণ্ঠ</b>'+j.mine.map(v=>row(v,1)).join('')+
     (j.library.length?'<br><b>লাইব্রেরির বাংলা মেয়েলি কণ্ঠ</b>'+j.library.map(v=>row(v,0)).join(''):'')}catch(e){/* no key yet */}}
-window.bn=async id=>{try{say('বানাচ্ছি…');const r=await fetch('/api/tts',{method:'POST',headers:{'x-bilashi':'1'},body:JSON.stringify({voice_id:id,text:'সুপ্রভাত! আজ অনেক কাজ বাকি। আগে নাস্তা করে নাও, তারপর আমি তোমাকে পড়া বুঝিয়ে দেব, কেমন?'})});
+window.bn=async id=>{try{say('বানাচ্ছি…');const r=await fetch('/api/tts',{method:'POST',headers:{'x-orion':'1'},body:JSON.stringify({voice_id:id,text:'সুপ্রভাত! আজ অনেক কাজ বাকি। আগে নাস্তা করে নাও, তারপর আমি তোমাকে পড়া বুঝিয়ে দেব, কেমন?'})});
   if(!r.ok)throw new Error((await r.json()).error);say('');new Audio(URL.createObjectURL(await r.blob())).play()}catch(e){say(e.message,'err')}};
-window.use=async(id,owner)=>{try{say('সেট হচ্ছে…');await api('/api/setup/voice',{id,owner});say('হয়ে গেছে! এখন SB-র পাতায় গিয়ে কথা বলাও।','ok');load()}catch(e){say(e.message,'err')}};
+window.use=async(id,owner)=>{try{say('সেট হচ্ছে…');await api('/api/setup/voice',{id,owner});say('হয়ে গেছে! এখন Orion-র পাতায় গিয়ে কথা বলাও।','ok');load()}catch(e){say(e.message,'err')}};
 load();
 </script></main></body></html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SB Voice</title>
+<title>Orion Voice</title>
 <style>
 :root{color-scheme:dark;--bg:#03050b;--panel:rgba(9,13,24,.8);--line:rgba(240,200,110,.22);--line-hi:rgba(255,218,130,.8);--hi:#fff2c9;--gold:#f0c86e;--text:#f8f2e4;--muted:#c2b9a5;--ok:#8be0a4;--err:#ff938c;--ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;margin:0}
@@ -57,7 +57,7 @@ a{color:var(--gold)}
 <body>
 <div class="wrap">
   <section class="stage">
-    <header><h1>SB-র নতুন কণ্ঠ</h1><p class="lead">উপরের কণ্ঠগুলো শুধু বর্ণনা থেকে নতুন বানানো, কারো আসল কণ্ঠ নকল না। বাজালে Black Hole কণ্ঠের সাথে সাড়া দেয়, ঠিক যেমন SB-তে দেবে।</p></header>
+    <header><h1>Orion-র নতুন কণ্ঠ</h1><p class="lead">উপরের কণ্ঠগুলো শুধু বর্ণনা থেকে নতুন বানানো, কারো আসল কণ্ঠ নকল না। বাজালে Black Hole কণ্ঠের সাথে সাড়া দেয়, ঠিক যেমন Orion-তে দেবে।</p></header>
     <div id="rig"></div>
     <div id="now" role="status"><b>একটা কণ্ঠ বাজাও</b><small>ডানদিকের তালিকা থেকে</small></div>
   </section>
@@ -65,7 +65,7 @@ a{color:var(--gold)}
     <section class="panel" style="flex:1.6"><h2>নতুন বানানো গভীর কণ্ঠ</h2><p class="hint">প্রতিটা ধরনের ৩টা রূপ। পছন্দেরটায় "এটা রাখো"।</p><div class="list" id="design">লোড হচ্ছে…</div></section>
     <section class="panel" style="flex:1"><h2>লাইব্রেরির ভারী কণ্ঠ</h2><div class="list" id="stock"></div></section>
     <p id="msg" role="status"></p>
-    <p><a href="/">SB-তে ফিরে যাও</a></p>
+    <p><a href="/">Orion-তে ফিরে যাও</a></p>
   </aside>
 </div>
 <script src="/blackhole.js"></script>
@@ -76,17 +76,17 @@ let list=[],audio=null,playing=-1,current='';
 const say=(t,c)=>{$('#msg').textContent=t;$('#msg').className=c||''};
 const row=(v,i)=>`<div class="v${v.id&&v.id===current?' cur':''}"><button class="play" data-i="${i}" aria-pressed="false" aria-label="${esc(v.name)} শোনো">${PLAY}</button><div class="meta"><b>${esc(v.name)}</b><small>${esc(v.note)}</small><div class="bar"><i></i></div></div><button class="pick" data-i="${i}"${v.id&&v.id===current?' disabled':''}>এটা রাখো</button></div>`;
 function render(){$('#design').innerHTML=list.map((v,i)=>v.design?row(v,i):'').join('')||'কিছু নেই';$('#stock').innerHTML=list.map((v,i)=>v.design?'':row(v,i)).join('')}
-function stop(){if(audio){audio.pause();audio=null}const b=document.querySelector(`.play[data-i="${playing}"]`);if(b){b.innerHTML=PLAY;b.setAttribute('aria-pressed','false')}playing=-1;window.SBHole?.setState('idle')}
+function stop(){if(audio){audio.pause();audio=null}const b=document.querySelector(`.play[data-i="${playing}"]`);if(b){b.innerHTML=PLAY;b.setAttribute('aria-pressed','false')}playing=-1;window.OrionHole?.setState('idle')}
 document.querySelector('.side').onclick=async e=>{
   const p=e.target.closest('.play'),k=e.target.closest('.pick');
   if(p){const i=+p.dataset.i,was=playing===i;stop();if(was)return;const v=list[i],url='/voice-samples/'+v.file;playing=i;p.innerHTML=STOP;p.setAttribute('aria-pressed','true');$('#now').innerHTML=`<b>${esc(v.name)}</b><small>${esc(v.note)}</small>`;
     audio=new Audio(url);const bar=p.parentElement.querySelector('.bar i');audio.ontimeupdate=()=>{bar.style.width=(audio.currentTime/(audio.duration||1)*100)+'%'};audio.onended=()=>{bar.style.width='100%';stop()};
-    if(window.SBHole?.on){SBHole.follow(audio,url);SBHole.setState('speaking')}audio.play().catch(()=>{say('শব্দ চালাতে পারিনি, আবার চাপো','err');stop()})}
-  if(k){const v=list[+k.dataset.i];k.disabled=true;say('বসাচ্ছি…');try{const r=await fetch(v.design?'/api/setup/design-save':'/api/setup/voice',{method:'POST',headers:{'content-type':'application/json','x-bilashi':'1'},body:JSON.stringify(v.design?{gid:v.gid,name:v.name,description:v.desc}:{id:v.id,owner:v.owner||undefined})}),j=await r.json();if(!r.ok)throw new Error(j.error);
-    say(`${v.name} চালু হয়েছে। SB-র পাতা একবার reload করো।`,'ok');const s=await (await fetch('/api/setup/voices',{method:'POST',headers:{'content-type':'application/json','x-bilashi':'1'},body:'{"gender":"male"}'})).json();current=s.current||'';if(v.design)v.id=current;render()}catch(x){k.disabled=false;say('বসাতে পারিনি: '+x.message,'err')}}
+    if(window.OrionHole?.on){OrionHole.follow(audio,url);OrionHole.setState('speaking')}audio.play().catch(()=>{say('শব্দ চালাতে পারিনি, আবার চাপো','err');stop()})}
+  if(k){const v=list[+k.dataset.i];k.disabled=true;say('বসাচ্ছি…');try{const r=await fetch(v.design?'/api/setup/design-save':'/api/setup/voice',{method:'POST',headers:{'content-type':'application/json','x-orion':'1'},body:JSON.stringify(v.design?{gid:v.gid,name:v.name,description:v.desc}:{id:v.id,owner:v.owner||undefined})}),j=await r.json();if(!r.ok)throw new Error(j.error);
+    say(`${v.name} চালু হয়েছে। Orion-র পাতা একবার reload করো।`,'ok');const s=await (await fetch('/api/setup/voices',{method:'POST',headers:{'content-type':'application/json','x-orion':'1'},body:'{"gender":"male"}'})).json();current=s.current||'';if(v.design)v.id=current;render()}catch(x){k.disabled=false;say('বসাতে পারিনি: '+x.message,'err')}}
 };
-(async()=>{try{list=await (await fetch('/voice-samples/list.json')).json();const s=await (await fetch('/api/setup/voices',{method:'POST',headers:{'content-type':'application/json','x-bilashi':'1'},body:'{"gender":"male"}'})).json();current=s.current||'';render()}catch{$('#design').textContent='নমুনাগুলো লোড হয়নি।'}
-  window.SBHole?.start($('#rig'))})();
+(async()=>{try{list=await (await fetch('/voice-samples/list.json')).json();const s=await (await fetch('/api/setup/voices',{method:'POST',headers:{'content-type':'application/json','x-orion':'1'},body:'{"gender":"male"}'})).json();current=s.current||'';render()}catch{$('#design').textContent='নমুনাগুলো লোড হয়নি।'}
+  window.OrionHole?.start($('#rig'))})();
 </script>
 </body>
 </html>

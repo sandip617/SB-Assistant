@@ -2,7 +2,7 @@
 const BAD = /ACTION|\[\[|\]\]|টুল ব্যবহার|সিস্টেম প্রম্পট/i, ACT = /\[\[ACTION\s*\{.*?\}\s*\]\]\n?/g;
 function sentencer(emit, min = 25) {
   let buf = '', hold = '';
-  const out = s => { s = s.replace(/^\s*SB:\s*/, '').trim(); if (!s || BAD.test(s)) return; hold = hold ? hold + ' ' + s : s; if (hold.length >= min) { emit(hold); hold = ''; } };
+  const out = s => { s = s.replace(/^\s*Orion:\s*/, '').trim(); if (!s || BAD.test(s)) return; hold = hold ? hold + ' ' + s : s; if (hold.length >= min) { emit(hold); hold = ''; } };
   return {
     push(t) {
       buf = (buf + t).replace(ACT, '');

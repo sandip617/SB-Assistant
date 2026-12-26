@@ -1,7 +1,7 @@
 const assert = require('assert'), G = require('./gworkspace'), N = require('./notion');
 (async () => {
   const now = new Date(2026, 10, 23);
-  let a = G.parse('Google Doc বানাও: কালকের পড়ার প্ল্যান', '', now); assert.equal(a.type, 'doc'); assert.equal(a.text, 'কালকের পড়ার প্ল্যান'); assert(a.title.startsWith('SB Doc'));
+  let a = G.parse('Google Doc বানাও: কালকের পড়ার প্ল্যান', '', now); assert.equal(a.type, 'doc'); assert.equal(a.text, 'কালকের পড়ার প্ল্যান'); assert(a.title.startsWith('Orion Doc'));
   a = G.parse('"Physics Notes" নামে একটা Doc বানাও', '', now); assert.equal(a.title, 'Physics Notes'); assert.equal(a.text, '');
   a = G.parse('এটাকে Google Doc বানাও', 'আগের উত্তর', now); assert.equal(a.text, 'আগের উত্তর');
   a = G.parse('Budget নামে Sheet বানাও: খাবার, ১০০\nবই, ২০০', '', now); assert.equal(a.type, 'sheet'); assert.equal(a.title, 'Budget'); assert.deepEqual(a.rows, [['খাবার', '১০০'], ['বই', '২০০']]);

@@ -1,4 +1,4 @@
-// Connects the study logic to chat and the page. Text from notes, syllabi and videos is data: the model gets no tools and no SB actions here.
+// Connects the study logic to chat and the page. Text from notes, syllabi and videos is data: the model gets no tools and no Orion actions here.
 const fs = require('fs'), os = require('os'), path = require('path'), { execFile } = require('child_process');
 const S = require('./study'), { extractDoc } = require('./files');
 const SONNET = 'claude-sonnet-5-5', HAIKU = process.env.BRAIN_MODEL || 'claude-haiku-5-5', MAX_TEXT = 14_000;
@@ -122,7 +122,7 @@ function makeStudy({ db, save, askClaude, uploads, googleTab, voice, mail, class
     return null;
   }
 
-  // Runs while SB is open: timer changes are handed to the page; other reminders wait until focus ends.
+  // Runs while Orion is open: timer changes are handed to the page; other reminders wait until focus ends.
   setInterval(() => { const m = S.focusTick(s); if (m) { events.push(m); save(); } if (S.rollDay(s)) save(); }, 3000);
   const api = {
     job, focusing: () => S.focusing(s),

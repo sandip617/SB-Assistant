@@ -36,7 +36,7 @@ const ready = () => !!process.env.NOTION_TOKEN && !!process.env.NOTION_PAGE_ID;
 const check = (key, id, net = fetch) => call(net, '/pages/' + id, 'GET', null, key);
 const save = async (o, net = fetch) => (await call(net, '/pages', 'POST', { parent: { page_id: process.env.NOTION_PAGE_ID }, properties: { title: { title: [{ type: 'text', text: { content: o.title } }] } }, children: blocks(o.text) })).url;
 const titleOf = p => Object.values(p.properties || {}).find(x => x.type === 'title')?.title?.map(t => t.plain_text).join('') || '(নাম নেই)';
-// Notion's search takes a while to index a new page, so the notes under SB Notes are read directly first.
+// Notion's search takes a while to index a new page, so the notes under Orion Notes are read directly first.
 // shortcut: reads the first 100 notes directly, older-first; add paging if the list grows past that.
 async function search(query, net = fetch) {
   const q = String(query).normalize('NFC').toLowerCase(), home = String(process.env.NOTION_PAGE_ID).replace(/-/g, '');

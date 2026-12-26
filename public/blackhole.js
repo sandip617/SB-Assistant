@@ -1,4 +1,4 @@
-// The Black Hole behind the HUD. It only draws: sound still plays through a normal <audio> element, so a graphics problem can never silence SB.
+// The Black Hole behind the HUD. It only draws: sound still plays through a normal <audio> element, so a graphics problem can never silence Orion.
 (() => {
 const FS_VERT=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
@@ -16,7 +16,7 @@ c=1.-exp(-c*1.55);c=pow(c,vec3(.92));c+=(h3(vec3(gl_FragCoord.xy,uT))-.5)/200.;f
 vec2 P(){return (gl_FragCoord.xy-uCenter)/uR;}`;
 
 const HOLE=COMMON+`
-// The swirl is sampled at two phases and cross-faded, so the pattern never winds up into thin stripes however long SB stays open.
+// The swirl is sampled at two phases and cross-faded, so the pattern never winds up into thin stripes however long Orion stays open.
 float swirl(float a,float d,float ph){float w=a+ph*2.5/pow(d,1.5);vec3 q=vec3(d*2.7,cos(w)*1.75,sin(w)*1.75);return fbm(q+vec3(0,0,uT*.035),4);}
 void main(){vec2 p=P();float L=length(p);if(L>2.95){finish(vec3(0),0.,p);return;}
  float el=-.05+uMouse.y*.03+sin(uT*.13)*.013+uS.z*.01-uS.y*.008;mat2 X=rot(el),Y=rot(uMouse.x*.3+sin(uT*.07)*.05);
@@ -59,8 +59,9 @@ function loudness(t) {
 }
 function frame(t) {
   if (!running) return; requestAnimationFrame(frame); if (document.hidden) { last = t; return; }
-  const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; frames++;
-  if (t - fpsAt > 1500) { const fps = frames * 1000 / (t - fpsAt); frames = 0; fpsAt = t; window.__holeFps = Math.round(fps); if (fps < 24 && scale > .5) { scale = Math.max(.5, scale * .84); size(); } else if (fps > 52 && scale < 1) { scale = Math.min(1, scale * 1.07); size(); } }
+  const cap = document.hasFocus() ? 30 : 10; if (t - last < 1000 / cap - 4) return; // 60 fps here cost about half a CPU core; 30 looks the same, 10 while another app is in front
+  const dt = Math.min(.12, (t - last) / 1000 || .016); last = t; frames++; // up to 0.1 s per frame at 10 fps, so the motion keeps its speed
+  if (cap < 30) { frames = 0; fpsAt = t; } else if (t - fpsAt > 1500) { const fps = frames * 1000 / (t - fpsAt); frames = 0; fpsAt = t; window.__holeFps = Math.round(fps); if (fps < 24 && scale > .5) { scale = Math.max(.5, scale * .84); size(); } else if (fps > 52 && scale < 1) { scale = Math.min(1, scale * 1.07); size(); } }
   time += dt * (reduce ? .25 : 1); const target = loudness(t); env += (target - env) * (1 - Math.exp(-dt / (target > env ? .11 : .42))); level += (Math.pow(env, .82) - level) * (1 - Math.exp(-dt / .12)); pulse = Math.max(0, pulse - dt * .95);
   STATES.forEach((s, i) => { st[i] += ((s === state ? 1 : 0) - st[i]) * Math.min(1, dt * 3.2); }); mouse = mouse.map((v, i) => v + (mouseT[i] - v) * Math.min(1, dt * 2.6));
   const want = .3 + st[2] * .82 + st[3] * .16 + level * .24; spinRate += (want - spinRate) * (1 - Math.exp(-dt / .7)); if (!reduce) spin += dt * spinRate; ripple += dt * (1.15 + level * 1.5);
@@ -70,10 +71,10 @@ function frame(t) {
 }
 function boot() {
   if (reduce || document.getElementById('holeBoot')) return; document.body.classList.add('booting');
-  document.body.insertAdjacentHTML('beforeend', '<div id="holeBoot" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="44"/></svg><p>SB online</p></div>');
+  document.body.insertAdjacentHTML('beforeend', '<div id="holeBoot" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="44"/></svg><p>Orion online</p></div>');
   setTimeout(() => { document.getElementById('holeBoot')?.remove(); document.body.classList.remove('booting'); }, 2300);
 }
-// Returns false when the browser can't draw it, and SB then keeps its old animated design.
+// Returns false when the browser can't draw it, and Orion then keeps its old animated design.
 function start(rigEl) {
   if (running) return true; rig = rigEl;
   try {
@@ -91,5 +92,5 @@ function start(rigEl) {
   document.body.classList.add('hole-gl'); size(); running = true; last = performance.now(); boot(); requestAnimationFrame(frame); return true;
 }
 function stop() { running = false; document.body.classList.remove('hole-gl'); }
-window.SBHole = { start, stop, follow, get on() { return running; }, setState(s) { if (s !== state) { pulse = Math.max(pulse, .55); state = s; } }, debug: () => ({ state, level, fps: window.__holeFps || 0, scale }) };
+window.OrionHole = { start, stop, follow, get on() { return running; }, setState(s) { if (s !== state) { pulse = Math.max(pulse, .55); state = s; } }, debug: () => ({ state, level, fps: window.__holeFps || 0, scale }) };
 })();

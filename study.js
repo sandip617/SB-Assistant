@@ -37,7 +37,7 @@ function buildPlan(s, now = Date.now()) {
   }
   return plan;
 }
-// Once a day: how many of yesterday's chapters were left, so SB can say the plan moved.
+// Once a day: how many of yesterday's chapters were left, so Orion can say the plan moved.
 function rollDay(s, now = Date.now()) {
   const key = dayKey(now); if (s.lastDay === key) return false;
   const done = new Set(s.exams.flatMap(e => e.chapters.filter(c => c.done).map(c => c.id)));

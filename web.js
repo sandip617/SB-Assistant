@@ -1,4 +1,4 @@
-// News and web answers: decides when to go online, and keeps only source links SB really opened.
+// News and web answers: decides when to go online, and keeps only source links Orion really opened.
 const GREETING = /^(?:(?:তোমার|তোর|আপনার|ভাই|হাই|hi|hello)[\s,]+)?(?:কী|কি|ki)\s*(?:খবর|khobor)/i;
 const PERSONAL = /মেইল|\bmail\b|ইমেইল|\bemail\b|ফাইল|\bfile|ফোল্ডার|\bfolder|classroom|ক্লাসরুম|assignment|অ্যাসাইনমেন্ট|ক্যালেন্ডার|calendar|youtube|ইউটিউব|github|গিটহাব|ফর্ম|\bform\b/i;
 const ONLINE = /খবর|সংবাদ|পত্রিকা|নিউজ|\bnews\b|khobor|ইন্টারনেট|internet|অনলাইনে|ওয়েবে|\bweb\b|গুগল কর|google kor|সার্চ|\bsearch\b/i;
@@ -39,7 +39,7 @@ async function safeGet(start) {
       const u = new URL(url); if (!/^https?:$/.test(u.protocol)) return { url, status: 0 };
       const ips = net.isIP(u.hostname) ? [{ address: u.hostname }] : await dns.lookup(u.hostname, { all: true });
       if (ips.some(i => isPrivate(i.address))) return { url, status: 0, blocked: true };
-      const r = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(8000), headers: { 'user-agent': 'SB-site-check' } });
+      const r = await fetch(u, { redirect: 'manual', signal: AbortSignal.timeout(8000), headers: { 'user-agent': 'Orion-site-check' } });
       if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { url = new URL(r.headers.get('location'), u).href; continue; }
       const html = /html/i.test(r.headers.get('content-type') || '') ? (await r.text()).slice(0, 500_000) : '';
       return { url, status: r.status, html };
