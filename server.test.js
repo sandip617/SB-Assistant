@@ -18,4 +18,9 @@ assert.equal(S.recentTalk([...user('a'), { role: 'assistant', content: 'x' }, ..
 // typed য় as one character: chat() turns it into the form the patterns use, and no pattern may use the other form
 const typed = 'মনে করি\u09dfে দিও'; assert(!S.ACTION_TALK.test(typed)); assert(S.ACTION_TALK.test(typed.normalize('NFC')));
 assert(src.some(l => l.startsWith("  for (const m of msgs) m.content = m.content.normalize('NFC');"))); assert(!/[\u09dc\u09dd\u09df]/.test(src.join('')));
+// mail subjects reach the prompt only when the talk is about mail, and every such reply is marked, so a subject cannot travel to a later chat
+const row = src.filter(l => l.startsWith('অপঠিত ইমেইল (')); assert.equal(row.length, 1);
+const heads = t => new Function('about', 'MAIL_TALK', 'mail', 'local', 'LOADING', 'return `' + row[0] + '`')(re => re.test(t), S.MAIL_TALK, { err: null, unread: [['x@y.z', 'গোপন বিষয়', '2026-12-26']] }, x => x, 'loading');
+for (const t of ['কেমন আছো', 'আজ কী কাজ বাকি?', 'একটা গল্প বলো']) assert(!heads(t).includes('গোপন বিষয়'), t);
+for (const t of ['সকালের ব্রিফিং দাও।', 'রাতের সারসংক্ষেপ দাও।', 'অপঠিত কী আছে?', 'না-পড়া কিছু আছে?', 'মেইল এসেছে?', 'any unread?']) { assert(heads(t).includes('গোপন বিষয়'), t); assert(none.hasOutside(t, null), t); }
 console.log('server tests ok');
