@@ -1,0 +1,27 @@
+# Publishes a GitHub Release. Run it from the Actions tab (Release -> Run workflow)
+# and type the version, for example 1.0.0. GitHub adds the source code zip by itself.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, for example 1.0.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          TAG="v${VERSION#v}"
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "Release $TAG already exists"; exit 1; fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "SB Assistant ${TAG#v}" --notes-file .github/release-notes.md
