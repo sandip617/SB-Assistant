@@ -3,6 +3,7 @@ const apps = ['Safari', 'Notes', 'WhatsApp', 'Calculator', 'Adobe Premiere Pro 2
 const p = q => parse(q, apps);
 assert.deepEqual(p('ভলিউম ৪০ করো'), { op: 'volume', value: 40 });
 assert.deepEqual(p('volume বাড়াও'), { op: 'step', by: 15 });
+for (const n of ['Orion', 'ওরিয়ন', 'SB', 'এসবি', 'Hey SB']) assert.deepEqual(p(n + ', volume বাড়াও'), { op: 'step', by: 15 }, n);
 assert.deepEqual(p('সাউন্ড কমিয়ে দাও'), { op: 'step', by: -15 });
 assert.equal(p('মিউট করো ভলিউম').op, 'mute'); assert.equal(p('volume unmute').op, 'unmute'); assert.equal(p('ভলিউম কত').op, 'volumeStatus');
 assert.equal(p('Wi-Fi চালু করো').op, 'wifiOn'); assert.equal(p('ওয়াইফাই চালু আছে?').op, 'wifiStatus');

@@ -1,4 +1,4 @@
-## SB Assistant
+## Orion Assistant
 
 A personal Bangla voice assistant that runs only on your own Mac.
 

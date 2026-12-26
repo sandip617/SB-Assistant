@@ -3,6 +3,7 @@ const p = q => Y.parse(q);
 assert.deepEqual(p('YouTube-এ Tum Hi Ho গানটা বাজাও'), { op: 'play', query: 'Tum Hi Ho' });
 assert.deepEqual(p('আমার একটা গান বাজাও'), { op: 'ask' });
 assert.deepEqual(p('Tum hi ho bajao'), { op: 'play', query: 'Tum hi ho' });
+for (const n of ['Orion', 'SB', 'এসবি']) assert.deepEqual(p(n + ' Tum hi ho bajao'), { op: 'play', query: 'Tum hi ho' }, n);
 assert.deepEqual(p('play Believer song on youtube'), { op: 'play', query: 'Believer' });
 assert.deepEqual(p('ইউটিউবে অরিজিৎ সিংয়ের গান চালাও'), { op: 'play', query: 'অরিজিৎ সিংয়ের' });
 assert.equal(p('গানটা থামাও').op, 'pause'); assert.equal(p('গান বন্ধ করো').op, 'pause'); assert.equal(p('pause').op, 'pause');

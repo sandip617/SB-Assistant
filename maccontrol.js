@@ -6,7 +6,7 @@ const rx = (s, f = 'i') => new RegExp(s.normalize('NFC'), f); // Bangla য় �
 const NUMBERS = { 'একশো': 100, 'একশ': 100, 'পঁচানব্বই': 95, 'নব্বই': 90, 'পঁচাশি': 85, 'আশি': 80, 'পঁচাত্তর': 75, 'সত্তর': 70, 'পঁয়ষট্টি': 65, 'ষাট': 60, 'পঞ্চান্ন': 55, 'পঞ্চাশ': 50, 'পঁয়তাল্লিশ': 45, 'চল্লিশ': 40, 'পঁয়ত্রিশ': 35, 'তিরিশ': 30, 'ত্রিশ': 30, 'পঁচিশ': 25, 'বিশ': 20, 'পনেরো': 15, 'দশ': 10, 'পাঁচ': 5, 'শূন্য': 0 };
 const TRAILING = rx('(?:\\s+(?:just|please|প্লিজ|একটু|তো|শুধু))+$');
 const NUM_RE = rx(Object.keys(NUMBERS).join('|'), 'g'), NUM_MAP = Object.fromEntries(Object.entries(NUMBERS).map(([k, v]) => [k.normalize('NFC'), v]));
-const FILLER = rx('^(?:(?:amar|tumi|tor|tar|ektu|master|মাস্টার|স্যার|হেই|হে|ওরিয়ন|অরিয়ন|ওরিওন|orion|hey|please|প্লিজ|একটু|তার|ওর|আমার|তোর|তোমার|তুমি|তুই|শুধু|just|আ|উম|এই|ল্যাপটপের|ম্যাকের|কম্পিউটারের|mac-?এর|laptop-?এর)[\\s,]+)+');
+const FILLER = rx('^(?:(?:amar|tumi|tor|tar|ektu|master|মাস্টার|স্যার|হেই|হে|ওরিয়ন|অরিয়ন|ওরিওন|orion|এসবি|sb|hey|please|প্লিজ|একটু|তার|ওর|আমার|তোর|তোমার|তুমি|তুই|শুধু|just|আ|উম|এই|ল্যাপটপের|ম্যাকের|কম্পিউটারের|mac-?এর|laptop-?এর)[\\s,]+)+');
 const clean = q => String(q).normalize('NFC').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim().replace(/[।!.?,\s]+$/, '').replace(TRAILING, '').replace(FILLER, '').replace(NUM_RE, w => NUM_MAP[w]);
 
 const VOL = rx('ভলিউম|\\bvolume\\b|সাউন্ড|\\bsound\\b|আওয়াজ'), NOT_MAC = rx('ভিডিও|\\bvideo\\b|রিল|\\breel\\b|পোস্ট|ক্যাপশন|রিভিউ|\\breview\\b');

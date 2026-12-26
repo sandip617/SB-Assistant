@@ -11,7 +11,7 @@ const NEXT = rx('(?:পরের|পরেরটা|\\bnext\\b)\\s*(?:গান|
 const START = rx('চালু\\s*(?:করো|কর|করে দাও|দাও)|(?:অন|\\bon\\b|play)\\s*(?:করো|কর|করে দাও)');
 const AGAIN = rx('আবার|\\bresume\\b');
 // Everything that is not the song's name: the command, the place, and spoken fillers.
-const FILL = rx('(?:^|\\s)(?:আমার|আমাকে|তুমি|তুই|তার জন্য|এর জন্য|একটা|একটু|তো|প্লিজ|please|মাস্টার|orion|ওরিয়ন|অরিয়ন|ওরিওন|safari\\S*|সাফারি\\S*|ইউটিউব\\S*|youtube\\S*|গিয়ে|গিয়া|যাও|খুঁজে|সার্চ করে|search করে|থেকে|এ|-এ|তে|আ-?|উম|গানটা|গানটি|গানগুলো|গান|\\bgaan\\b|\\bsong\\b|\\bmusic\\b|মিউজিক|টা|দাও|দিও|দে|কর|করো|করে|শুনি|on|in|আবার|আছে|সেইটা|সেটা|ওইটা|ওটা|যেটা|নামের|নামে)(?=\\s|$)', 'gi');
+const FILL = rx('(?:^|\\s)(?:আমার|আমাকে|তুমি|তুই|তার জন্য|এর জন্য|একটা|একটু|তো|প্লিজ|please|মাস্টার|sb|এসবি|orion|ওরিয়ন|অরিয়ন|ওরিওন|safari\\S*|সাফারি\\S*|ইউটিউব\\S*|youtube\\S*|গিয়ে|গিয়া|যাও|খুঁজে|সার্চ করে|search করে|থেকে|এ|-এ|তে|আ-?|উম|গানটা|গানটি|গানগুলো|গান|\\bgaan\\b|\\bsong\\b|\\bmusic\\b|মিউজিক|টা|দাও|দিও|দে|কর|করো|করে|শুনি|on|in|আবার|আছে|সেইটা|সেটা|ওইটা|ওটা|যেটা|নামের|নামে)(?=\\s|$)', 'gi');
 const nameOf = s => s.replace(PLAY, ' ').replace(START, ' ').replace(/[,।-]+/g, ' ').replace(FILL, ' ').replace(FILL, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
 
 function parse(q) {
