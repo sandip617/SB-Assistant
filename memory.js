@@ -88,12 +88,12 @@ function makeMemory(dir, legacy = []) {
     }).filter(c => c.count).sort((a, b) => b.updated.localeCompare(a.updated));
   }
   // Earlier chats from the last few days, so a new chat still knows what was talked about. Only the user's own lines and
-  // replies that carry no web page or file text are used; each line is short. Newest files are read first, at most 4.
+  // replies that carry no web page, file, mail or video text are used; each line is short. Newest files are read first, at most 4.
   function recent(exceptId, now = Date.now(), days = 3, max = 12) {
     let files = []; try { files = fs.readdirSync(logs).filter(f => f.endsWith('.jsonl') && validChat(f.slice(0, -6)) && f.slice(0, -6) !== exceptId); } catch { return []; }
     const since = now - days * 864e5, out = [];
     files = files.map(f => { try { return [f, fs.statSync(path.join(logs, f)).mtimeMs]; } catch { return [f, 0]; } }).filter(x => x[1] >= since).sort((a, b) => b[1] - a[1]).slice(0, 4);
-    for (const [f] of files) for (const r of chat(f.slice(0, -6))) if (Date.parse(r.at) >= since && !r.untrusted && (r.role === 'user' || r.role === 'assistant')) out.push(r);
+    for (const [f] of files) for (const r of chat(f.slice(0, -6))) if (Date.parse(r.at) >= since && !r.untrusted && !r.outside && (r.role === 'user' || r.role === 'assistant')) out.push(r);
     return out.sort((a, b) => a.at.localeCompare(b.at)).slice(-max).map(r => ({ at: r.at, role: r.role, text: String(r.content).replace(/\s+/g, ' ').slice(0, 160) }));
   }
   function deleteChats(ids) {

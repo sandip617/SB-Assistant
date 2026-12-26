@@ -44,6 +44,7 @@ try {
   assert.equal(m.chat(c2).length, 1, 'chats stay separate'); assert.equal(m.chats().length, 2);
   fs.writeFileSync(path.join(dir, 'conversations/2026-11-23.jsonl'), JSON.stringify({ at: '2026-11-23T01:00:00Z', role: 'user', content: 'পুরনো' }) + '\n');
   assert(m.chats().some(c => c.id === '2026-11-23' && c.title === 'পুরনো'), 'old day log shows as a chat');
+  const c3 = m.newChat(); m.log(c3, 'assistant', 'মেইলে লেখা আছে', { outside: true }); assert(!m.recent(c2).some(x => x.text.includes('মেইলে')), 'a reply that may quote a mail is not recalled'); m.deleteChats([c3]);
   const seen = m.recent(c2).map(x => x.text); // a new chat sees earlier chats, but not its own lines, web/file replies, or old days
   assert(seen.some(t => t.includes('হ্যালো')), 'earlier chat is recalled'); assert(!seen.includes('জি'), 'untrusted reply is not recalled');
   assert(!seen.includes('দ্বিতীয় chat'), 'own chat is not repeated'); assert(!seen.includes('পুরনো'), 'older than 3 days is left out');

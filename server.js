@@ -208,9 +208,12 @@ const local = iso => new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium'
 // The prompt carries big context (mail bodies, a video transcript, GitHub, a form) only when the recent talk is about it: a smaller prompt answers faster.
 let talk = '';
 const about = re => re.test(talk);
+const recentTalk = msgs => msgs.filter(m => m.role === 'user').slice(-3).map(m => m.content).join('\n');
+// True when the chat so far may hold text strangers can write (mail, a video, GitHub, a form, the screen): the reply is then kept out of later chats.
+const hasOutside = (t, img) => !!(img || MAIL_TALK.test(t) || yt && VIDEO_TALK.test(t) || ghx && GH_TALK.test(t) || form && FORM_TALK.test(t));
 const MAIL_TALK = /মেইল|মেল|ইমেইল|ইমেল|\bmail\b|\be-?mail\b|inbox|ইনবক্স|চিঠি|ব্রিফিং|briefing|সকাল|reply|উত্তর লেখ|পাঠাও/i;
-const VIDEO_TALK = /ভিডিও|ভিডিয়ো|video|youtube|ইউটিউব|transcript|লেকচার|lecture/i;
-const GH_TALK = /github|গিটহাব|repo|issue|ইস্যু|pull request/i;
+const VIDEO_TALK = /ভিডিও|ভিডিয়ো|video|youtube|ইউটিউব|transcript|ট্রান্সক্রিপ্ট|লেকচার|lecture/i;
+const GH_TALK = /github|গিটহাব|repo|রিপো|\bPR\b|issue|ইস্যু|pull request/i;
 const FORM_TALK = /ফর্ম|ফরম|\bform\b|পূরণ|fill/i;
 const system = () => `তুমি "Orion" (উচ্চারণ: ওরিয়ন), ব্যবহারকারীর ব্যক্তিগত AI সহকারী, JARVIS-এর মতো কিন্তু বাঙালি মেয়ের ঢঙে।
 - সবসময় বাংলায় কথা বলো, "তুমি" বলে সম্বোধন করো। ব্যবহারকারী ইংরেজিতে বললেও বাংলায় উত্তর দাও, দরকারি টেকনিক্যাল শব্দ ইংরেজিতে রাখতে পারো।
@@ -290,9 +293,9 @@ function cliError(e, so = '', se = '') {
 const SMART = process.env.ACTION_MODEL || 'claude-sonnet-5-5';
 const ACTION_TALK = /রিমাইন্ডার|reminder|মনে করিয়ে|মনে করাবে|ক্যালেন্ডার|calendar|ইভেন্ট|event|মিটিং|meeting|অ্যালার্ম|alarm|মেইল|মেল|ইমেইল|\bmail\b|\be-?mail\b|খসড়া|draft|কাজ(?:টা)? (?:যোগ|লিখ|রাখ)|টাস্ক|\btask\b|পরীক্ষা(?:র)? (?:তারিখ|সেট)|ফর্ম|\bform\b|issue/i;
 // A tool answer that means the action did not happen; the user hears it instead of a cheerful "done".
-const TOOL_FAIL = /ঠিক নয়|পাইনি|নেই|বন্ধ|মেলেনি|আগে ব্যবহারকারীকে/;
+const TOOL_FAIL = /পারি না|পারিনি|ঠিক নয়|পাইনি|নেই|বন্ধ|মেলেনি|আগে ব্যবহারকারীকে/;
 async function viaCli(msgs, img, emit, onWeb, chatId) {
-  talk = msgs.filter(m => m.role === 'user').slice(-3).map(m => m.content).join('\n');
+  talk = recentTalk(msgs);
   const earlier = chatId ? mem.recent(chatId) : [];
   const acts = [], said = []; let all = '';
   const exec = () => { // run each hidden action as soon as it is complete, so what she says next can be checked against the result
@@ -823,7 +826,8 @@ async function chat(req, res) {
   const q = msgs.at(-1).role === 'user' ? msgs.at(-1).content : '', before = msgs.slice(0, -1).filter(m => m.role === 'user').at(-1)?.content;
   const online = async (w, get, label) => { w({ status: label }); const a = await get(); w({ s: a.spoken }); w({ text: a.text, sources: a.sources }); };
   // Saves the turn once. untrusted = the reply carries text from a web page or file, so later turns must not treat it as instructions.
-  const writer = untrusted => o => { if (o.text) { if (q) mem.log(chatId, 'user', q); mem.log(chatId, 'assistant', o.text, { ...(o.sources?.length ? { sources: o.sources } : {}), ...(untrusted ? { untrusted: true } : {}) }); if (untrusted) o = { ...o, untrusted: true }; } res.write(JSON.stringify(o) + '\n'); };
+  // outside = the reply may repeat mail, video, GitHub, form or screen text: usable in this chat, never recalled in a new one.
+  const writer = (untrusted, outside) => o => { if (o.text) { if (q) mem.log(chatId, 'user', q); mem.log(chatId, 'assistant', o.text, { ...(o.sources?.length ? { sources: o.sources } : {}), ...(untrusted ? { untrusted: true } : {}), ...(outside ? { outside: true } : {}) }); if (untrusted) o = { ...o, untrusted: true }; } res.write(JSON.stringify(o) + '\n'); };
   const offlineReply = () => { res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' }); const w = writer(false); w({ text: resilience.OFFLINE }); res.end(); };
   const cmd = q ? memoryLib.command(q) : null;
   if (cmd) { // handled in code, never by the model, so nothing a page or file says can add or erase a memory
@@ -932,7 +936,7 @@ async function chat(req, res) {
   if (wantsMail(msgs)) await readBodies();
   const img = wantsScreen(msgs) ? await grabScreen() : null;
   res.writeHead(200, { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store' });
-  const w = writer(false);
+  const w = writer(false, hasOutside(msgs.map(m => m.content).join('\n'), img)); // the whole chat: an older reply in it may quote a mail
   try {
     let need = null; const text = await viaCli(msgs, img, x => w({ s: x }), t => { need = t; }, chatId); // the search uses the user's own words, never text the model picked up from a mail or page
     if (need === 'page_insights') await online(writer(true), () => pageAdvice(q), 'Page-এর Insights দেখে বুঝছি…'); else if (need) await online(writer(true), () => viaWeb(q, before), 'খুঁজে পড়ছি…'); else w({ text });

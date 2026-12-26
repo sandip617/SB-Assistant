@@ -3,7 +3,8 @@
 const { app, BrowserWindow, shell, dialog, session, systemPreferences, globalShortcut, ipcMain } = require('electron');
 const http = require('http'), fs = require('fs'), os = require('os'), path = require('path'), { spawn } = require('child_process');
 
-const ROOT = process.env.ORION_ROOT || [path.join(os.homedir(), 'Desktop', 'All Cloude site', 'Javris'), path.join(os.homedir(), 'Desktop', 'Javris')].find(d => fs.existsSync(path.join(d, 'server.js'))) || path.join(os.homedir(), 'Desktop', 'All Cloude site', 'Javris');
+const builtFrom = () => { try { return fs.readFileSync(path.join(__dirname, 'root.txt'), 'utf8').trim(); } catch { return path.join(__dirname, '..'); } }; // root.txt is written by build.sh; without it the shell runs from desktop/
+const ROOT = process.env.ORION_ROOT || builtFrom();
 const PORT = +process.env.ORION_PORT || 3000, HOME = `http://localhost:${PORT}/`;
 const LOG = path.join(os.homedir(), 'Library', 'Logs', 'Orion.log');
 const SHORTCUT = 'Alt+Space';

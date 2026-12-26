@@ -8,6 +8,7 @@ rm -rf dist && mkdir -p dist
 ditto node_modules/electron/dist/Electron.app "$APP"
 mkdir -p "$APP/Contents/Resources/app"
 cp main.js preload.js package.json "$APP/Contents/Resources/app/"
+printf %s "${PWD:h}" > "$APP/Contents/Resources/app/root.txt" # where the project is now; rebuild after moving the folder
 cp icon/Orion.icns "$APP/Contents/Resources/orion.icns"
 setp() { $PB -c "Set :$1 $2" "$P" 2>/dev/null || $PB -c "Add :$1 string $2" "$P"; }
 mv "$APP/Contents/MacOS/Electron" "$APP/Contents/MacOS/Orion" # Electron treats an app whose binary is named Electron as a dev build
